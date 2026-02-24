@@ -1,0 +1,289 @@
+.record-details {
+  padding: 2rem 0;
+}
+
+.record-details .card {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 2rem;
+}
+
+.record-details .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #ecf0f1;
+}
+
+.record-details .header-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.record-details .card-title {
+  margin: 0;
+  color: #2c3e50;
+  font-size: 1.75rem;
+}
+
+.record-details .card-subtitle {
+  margin: 0.5rem 0 0 0;
+  color: #7f8c8d;
+  font-size: 0.95rem;
+  font-family: monospace;
+}
+
+.record-details .record-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.record-details .info-item {
+  padding: 0.5rem;
+}
+
+.record-details .info-item strong {
+  color: #2c3e50;
+  margin-right: 0.5rem;
+}
+
+.record-details .status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.record-details .status-active {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.record-details .status-draft {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.record-details .status-deleted {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.record-details .record-data-section {
+  margin-top: 2rem;
+}
+
+.record-details .record-data-section h3 {
+  color: #2c3e50;
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.record-details .record-data-section h4 {
+  color: #2c3e50;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+}
+
+.record-details .record-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.record-details .record-data-table thead {
+  background-color: #f8f9fa;
+}
+
+.record-details .record-data-table th {
+  padding: 0.75rem;
+  text-align: left;
+  font-weight: 600;
+  color: #2c3e50;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.record-details .record-data-table td {
+  padding: 0.75rem;
+  border-bottom: 1px solid #dee2e6;
+  vertical-align: top;
+}
+
+.record-details .record-data-table tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+.record-details .required-badge {
+  color: #e74c3c;
+  margin-left: 0.25rem;
+  font-weight: bold;
+}
+
+.record-details .badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.record-details .badge-primary {
+  background-color: #3498db;
+  color: white;
+}
+
+.record-details .badge-success {
+  background-color: #27ae60;
+  color: white;
+}
+
+.record-details .badge-secondary {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.record-details .unit-text {
+  color: #7f8c8d;
+  font-size: 0.9rem;
+  font-weight: normal;
+}
+
+.record-details .record-value {
+  word-break: break-word;
+}
+
+.record-details .empty-value {
+  color: #95a5a6;
+  font-style: italic;
+}
+
+.record-details .array-value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.record-details .array-item {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  background-color: #ecf0f1;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+
+.record-details .composite-value {
+  background-color: #f8f9fa;
+  padding: 0.75rem;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  font-family: monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0;
+}
+
+.record-details .record-raw-data {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #ecf0f1;
+}
+
+.record-details .json-preview {
+  background-color: #f8f9fa;
+  padding: 1rem;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  font-family: monospace;
+  font-size: 0.85rem;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0;
+}
+
+.record-details .loading {
+  text-align: center;
+  padding: 3rem;
+  color: #7f8c8d;
+}
+
+.record-details .error-banner {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+
+.record-details .empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: #7f8c8d;
+}
+
+.record-details .reference-value-link {
+  color: #3498db;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color 0.15s ease-in-out;
+}
+
+.record-details .reference-value-link:hover {
+  color: #2980b9;
+}
+
+.record-details .reference-value-id {
+  font-family: monospace;
+  font-size: 0.85rem;
+  color: #6c757d;
+  font-weight: normal;
+}
+
+.record-details .reference-value-simple {
+  font-family: monospace;
+  font-size: 0.9rem;
+  color: #6c757d;
+}
+
+.record-details .reference-value-loading {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.record-details .reference-value-error {
+  color: #e74c3c;
+  font-style: italic;
+}
+
+.record-details .btn-danger {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.record-details .btn-danger:hover:not(:disabled) {
+  background-color: #c82333;
+}
+
+.record-details .btn-danger:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.6;
+}

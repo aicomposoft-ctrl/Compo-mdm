@@ -1,0 +1,137 @@
+.attribute-library {
+  background: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+}
+
+.attribute-library h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+  color: #2c3e50;
+}
+
+.attribute-library-search {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  background: white;
+}
+
+.attribute-library-search:focus {
+  outline: none;
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+}
+
+.attribute-library-loading {
+  padding: 0.75rem;
+  color: #6c757d;
+  font-size: 0.9rem;
+}
+
+.attribute-library-error {
+  padding: 0.75rem;
+  color: #dc3545;
+  font-size: 0.9rem;
+  background: #f8d7da;
+  border-radius: 4px;
+}
+
+.attribute-library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.attribute-library-empty {
+  padding: 1rem;
+  color: #6c757d;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.attribute-library-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem;
+  background-color: white;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+  font-size: 0.8rem;
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.attribute-library-item:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.attribute-library-item:active {
+  cursor: grabbing;
+}
+
+.template-icon {
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.template-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+
+.template-name {
+  font-weight: 500;
+  color: #2c3e50;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.template-type {
+  color: #6c757d;
+  font-size: 0.75rem;
+}
+
+.template-usage {
+  color: #0d6efd;
+  font-size: 0.75rem;
+}
+
+.template-delete {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #6c757d;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.template-delete:hover {
+  color: #dc3545;
+  background: #f8d7da;
+}

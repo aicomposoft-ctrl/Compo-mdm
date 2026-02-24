@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/mdm_db}
+    username: ${DB_USERNAME:mdm_user}
+    password: ${DB_PASSWORD}
+  
+  jpa:
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    com.compo.mdm: INFO

@@ -1,0 +1,461 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { recordsApi, modelsApi } from '../services/api';
+import { Model, Attribute, AttributeType, CreateRecordRequest } from '../types';
+import ReferenceSelect from '../components/ReferenceSelect';
+import ReferenceArraySelect from '../components/ReferenceArraySelect';
+import '../styles/CreateRecord.css';
+
+function CreateRecord() {
+  const { modelId } = useParams<{ modelId: string }>();
+  const navigate = useNavigate();
+  const [model, setModel] = useState<Model | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadingModel, setLoadingModel] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (modelId) {
+      loadModel();
+    }
+  }, [modelId]);
+
+  const loadModel = async () => {
+    if (!modelId) return;
+
+    try {
+      setLoadingModel(true);
+      setError(null);
+      const modelData = await modelsApi.getById(modelId);
+      setModel(modelData);
+
+      // Инициализируем форму данными по умолчанию
+      const initialData: Record<string, any> = {};
+      modelData.attributes?.forEach((attr) => {
+        if (attr.defaultValue) {
+          try {
+            initialData[attr.name] = JSON.parse(attr.defaultValue);
+          } catch {
+            initialData[attr.name] = attr.defaultValue;
+          }
+        } else if (attr.type === AttributeType.BOOLEAN) {
+          initialData[attr.name] = false;
+        } else if (attr.type === AttributeType.REFERENCE_ARRAY) {
+          initialData[attr.name] = [];
+        }
+      });
+      setFormData(initialData);
+    } catch (err: any) {
+      setError(
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Ошибка при загрузке модели'
+      );
+      console.error('Error loading model:', err);
+    } finally {
+      setLoadingModel(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Валидация на клиенте
+    const errors: Record<string, string> = {};
+    model?.attributes?.forEach((attr) => {
+      if (attr.required && (formData[attr.name] === undefined || formData[attr.name] === '')) {
+        errors[attr.name] = `Поле '${attr.name}' обязательно для заполнения`;
+      }
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      // Помечаем поля с ошибками как touched
+      const allTouched: Record<string, boolean> = {};
+      Object.keys(errors).forEach((field) => {
+        allTouched[field] = true;
+      });
+      setTouched(allTouched);
+      setError('Пожалуйста, исправьте ошибки в форме');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError(null);
+      setFieldErrors({});
+
+      // Преобразуем строковые значения INTEGER в числа перед отправкой
+      const processedData: Record<string, any> = { ...formData };
+      model?.attributes?.forEach((attr) => {
+        if (attr.type === AttributeType.INTEGER && processedData[attr.name] !== undefined && processedData[attr.name] !== null) {
+          const strValue = String(processedData[attr.name]);
+          if (strValue !== '') {
+            // Используем Number() для преобразования, но проверяем на безопасность
+            const numValue = Number(strValue);
+            if (!isNaN(numValue) && isFinite(numValue)) {
+              processedData[attr.name] = numValue;
+            }
+          }
+        }
+      });
+
+      const request: CreateRecordRequest = {
+        data: processedData,
+      };
+
+      const createdRecord = await recordsApi.create(modelId!, request);
+      navigate(`/models/${modelId}/records`);
+    } catch (err: any) {
+      const errorData = err.response?.data;
+      
+      // Парсим структурированные ошибки по полям
+      if (errorData?.errors && typeof errorData.errors === 'object') {
+        const fieldErrorsMap: Record<string, string> = {};
+        Object.keys(errorData.errors).forEach((field) => {
+          fieldErrorsMap[field] = errorData.errors[field];
+        });
+        setFieldErrors(fieldErrorsMap);
+        
+        // Помечаем поля с ошибками как touched
+        const touchedMap: Record<string, boolean> = {};
+        Object.keys(fieldErrorsMap).forEach((field) => {
+          touchedMap[field] = true;
+        });
+        setTouched(touchedMap);
+        
+        // Общее сообщение об ошибке
+        setError(errorData.message || 'Пожалуйста, исправьте ошибки в форме');
+      } else if (errorData?.message) {
+        setError(errorData.message);
+      } else {
+        setError('Ошибка при создании записи');
+      }
+      console.error('Error creating record:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFieldChange = (attributeName: string, value: any) => {
+    setFormData({ ...formData, [attributeName]: value });
+    setTouched({ ...touched, [attributeName]: true });
+    // Очищаем ошибку для этого поля при изменении
+    if (fieldErrors[attributeName]) {
+      const newErrors = { ...fieldErrors };
+      delete newErrors[attributeName];
+      setFieldErrors(newErrors);
+    }
+  };
+
+  const handleBlur = (field: string) => {
+    setTouched({ ...touched, [field]: true });
+  };
+
+  const renderField = (attribute: Attribute) => {
+    const value = formData[attribute.name];
+    const hasError = touched[attribute.name] && fieldErrors[attribute.name];
+    const isRequired = attribute.required;
+
+    switch (attribute.type) {
+      case AttributeType.STRING:
+        return (
+          <input
+            type="text"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value)}
+            onBlur={() => handleBlur(attribute.name)}
+            placeholder={attribute.description || `Введите ${attribute.name}`}
+            required={isRequired}
+          />
+        );
+
+      case AttributeType.INTEGER:
+        // Храним как строку для сохранения точности больших чисел
+        const intValue = value !== undefined && value !== null ? String(value) : '';
+        return (
+          <input
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={intValue}
+            onChange={(e) => {
+              const inputValue = e.target.value;
+              // Разрешаем только цифры и пустую строку
+              if (inputValue === '' || /^-?\d+$/.test(inputValue)) {
+                handleFieldChange(attribute.name, inputValue === '' ? undefined : inputValue);
+              }
+            }}
+            onBlur={() => handleBlur(attribute.name)}
+            placeholder={attribute.description || `Введите ${attribute.name}`}
+            required={isRequired}
+          />
+        );
+
+      case AttributeType.FLOAT:
+        return (
+          <input
+            type="number"
+            step="any"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value ? parseFloat(e.target.value) : undefined)}
+            onBlur={() => handleBlur(attribute.name)}
+            placeholder={attribute.description || `Введите ${attribute.name}`}
+            required={isRequired}
+          />
+        );
+
+      case AttributeType.BOOLEAN:
+        return (
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={value || false}
+              onChange={(e) => handleFieldChange(attribute.name, e.target.checked)}
+              onBlur={() => handleBlur(attribute.name)}
+            />
+            <span>{attribute.description || attribute.name}</span>
+          </label>
+        );
+
+      case AttributeType.DATE:
+        return (
+          <input
+            type="date"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value)}
+            onBlur={() => handleBlur(attribute.name)}
+            required={isRequired}
+          />
+        );
+
+      case AttributeType.DATETIME:
+        return (
+          <input
+            type="datetime-local"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value)}
+            onBlur={() => handleBlur(attribute.name)}
+            required={isRequired}
+          />
+        );
+
+      case AttributeType.TIME:
+        return (
+          <input
+            type="time"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value)}
+            onBlur={() => handleBlur(attribute.name)}
+            required={isRequired}
+          />
+        );
+
+      case AttributeType.ENUM:
+        let enumValues: string[] = [];
+        if (attribute.enumValues) {
+          try {
+            enumValues = JSON.parse(attribute.enumValues);
+          } catch {
+            enumValues = [];
+          }
+        }
+        return (
+          <select
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value)}
+            onBlur={() => handleBlur(attribute.name)}
+            required={isRequired}
+          >
+            <option value="">Выберите значение</option>
+            {enumValues.map((enumValue) => (
+              <option key={enumValue} value={enumValue}>
+                {enumValue}
+              </option>
+            ))}
+          </select>
+        );
+
+      case AttributeType.REFERENCE:
+        if (!attribute.referenceModelId) {
+          return (
+            <div className="field-error">
+              Не указана связанная модель для атрибута {attribute.name}
+            </div>
+          );
+        }
+        return (
+          <ReferenceSelect
+            modelId={attribute.referenceModelId}
+            value={value || ''}
+            onChange={(newValue) => handleFieldChange(attribute.name, newValue)}
+            onBlur={() => handleBlur(attribute.name)}
+            placeholder={`Выберите запись из модели...`}
+            required={isRequired}
+            error={hasError}
+          />
+        );
+
+      case AttributeType.REFERENCE_ARRAY:
+        if (!attribute.referenceModelId) {
+          return (
+            <div className="field-error">
+              Не указана связанная модель для атрибута {attribute.name}
+            </div>
+          );
+        }
+        return (
+          <ReferenceArraySelect
+            modelId={attribute.referenceModelId}
+            value={Array.isArray(value) ? value : []}
+            onChange={(newValue) => handleFieldChange(attribute.name, newValue)}
+            onBlur={() => handleBlur(attribute.name)}
+            placeholder={`Выберите записи из модели...`}
+            required={isRequired}
+            error={hasError}
+          />
+        );
+
+      case AttributeType.COMPOSITE:
+        return (
+          <textarea
+            className={`form-input form-textarea ${hasError ? 'form-input-error' : ''}`}
+            value={typeof value === 'object' ? JSON.stringify(value, null, 2) : ''}
+            onChange={(e) => {
+              try {
+                const parsed = JSON.parse(e.target.value);
+                handleFieldChange(attribute.name, parsed);
+              } catch {
+                handleFieldChange(attribute.name, e.target.value);
+              }
+            }}
+            onBlur={() => handleBlur(attribute.name)}
+            placeholder='Введите JSON объект, например: {"field1": "value1", "field2": "value2"}'
+            rows={5}
+            required={isRequired}
+          />
+        );
+
+      default:
+        return (
+          <input
+            type="text"
+            className={`form-input ${hasError ? 'form-input-error' : ''}`}
+            value={value || ''}
+            onChange={(e) => handleFieldChange(attribute.name, e.target.value)}
+            onBlur={() => handleBlur(attribute.name)}
+            required={isRequired}
+          />
+        );
+    }
+  };
+
+  if (loadingModel) {
+    return (
+      <div className="create-record">
+        <div className="loading">Загрузка модели...</div>
+      </div>
+    );
+  }
+
+  if (error && !model) {
+    return (
+      <div className="create-record">
+        <div className="error-banner">{error}</div>
+        <button onClick={() => navigate('/')} className="btn btn-secondary">
+          ← Назад к моделям
+        </button>
+      </div>
+    );
+  }
+
+  if (!model) {
+    return (
+      <div className="create-record">
+        <div className="error-banner">Модель не найдена</div>
+        <button onClick={() => navigate('/')} className="btn btn-secondary">
+          ← Назад к моделям
+        </button>
+      </div>
+    );
+  }
+
+  const attributes = model.attributes || [];
+
+  return (
+    <div className="create-record">
+      <div className="card">
+        <div className="card-header">
+          <div>
+            <h2 className="card-title">Создать запись в модели: {model.name}</h2>
+            {model.description && (
+              <p className="card-subtitle">{model.description}</p>
+            )}
+          </div>
+          <button
+            onClick={() => navigate(`/models/${modelId}/records`)}
+            className="btn btn-secondary"
+          >
+            ← Назад
+          </button>
+        </div>
+
+        {error && <div className="error-banner">{error}</div>}
+
+        <form onSubmit={handleSubmit}>
+          {attributes.map((attribute) => (
+            <div key={attribute.id} className="form-group">
+              <label className="form-label">
+                {attribute.description || attribute.name}
+                {attribute.required && <span className="required">*</span>}
+                {attribute.unit && <span className="unit"> ({attribute.unit})</span>}
+              </label>
+              {renderField(attribute)}
+              {touched[attribute.name] && fieldErrors[attribute.name] && (
+                <div className="field-error">{fieldErrors[attribute.name]}</div>
+              )}
+              {attribute.description && (
+                <div className="field-hint">{attribute.description}</div>
+              )}
+            </div>
+          ))}
+
+          {attributes.length === 0 && (
+            <div className="empty-state">
+              <p>В модели нет атрибутов. Добавьте атрибуты к модели перед созданием записей.</p>
+            </div>
+          )}
+
+          <div className="form-actions">
+            <button
+              type="button"
+              onClick={() => navigate(`/models/${modelId}/records`)}
+              className="btn btn-secondary"
+            >
+              Отмена
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading || attributes.length === 0}
+            >
+              {loading ? 'Создание...' : 'Создать запись'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default CreateRecord;

@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: mdm-postgres
+    environment:
+      POSTGRES_DB: mdm_db
+      POSTGRES_USER: mdm_user
+      POSTGRES_PASSWORD: mdm_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mdm_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mdm-core:
+    build:
+      context: ./src/backend/mdm-core
+      dockerfile: Dockerfile
+    container_name: mdm-core-service
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/mdm_db
+      DB_USERNAME: mdm_user
+      DB_PASSWORD: mdm_password
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:

@@ -1,0 +1,24 @@
+### Общие тяжёлые директории и служебные файлы
+**/node_modules/
+**/dist/
+**/build/
+**/.next/
+**/.turbo/
+**/.cache/
+**/.parcel-cache/
+**/.git/
+**/.idea/
+**/.vscode/
+
+### Maven / Java артефакты
+**/target/
+**/.mvn/wrapper/maven-wrapper.jar
+
+### Логи и временные файлы
+**/*.log
+logs/
+**/tmp/
+**/temp/
+
+### Локальный Maven в проекте
+apache-maven-3.9.12/

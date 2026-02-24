@@ -1,0 +1,13 @@
+.models-list {
+  width: 100%;
+}
+
+.model-link {
+  color: #3498db;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.model-link:hover {
+  text-decoration: underline;
+}
